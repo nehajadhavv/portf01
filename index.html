@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Management</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="light-mode">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="fas fa-chart-line me-2"></i>Portfolio Manager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#" data-section="dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="watchlist"><i class="fas fa-eye me-1"></i>Watchlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="holdings"><i class="fas fa-briefcase me-1"></i>Holdings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="transactions"><i class="fas fa-exchange-alt me-1"></i>Transactions</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav ms-auto">
+                    <button id="theme-toggle" class="btn btn-outline-light me-2">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                    <span class="navbar-text">
+                        Total Value: $<span id="total-portfolio-value">0.00</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5><i class="fas fa-plus-circle me-2"></i>Add New Asset</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="add-asset-form">
+                            <div class="mb-3">
+                                <label for="asset-symbol" class="form-label">Symbol</label>
+                                <input type="text" class="form-control" id="asset-symbol" placeholder="e.g., AAPL, MSFT" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="asset-type" class="form-label">Type</label>
+                                <select class="form-select" id="asset-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="stock">Stock</option>
+                                    <option value="mutual-fund">Mutual Fund</option>
+                                    <!-- <option value="crypto">Cryptocurrency</option>
+                                    <option value="bond">Bond</option> -->
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="asset-quantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="asset-quantity" step="0.01" min="0" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="asset-purchase-price" class="form-label">Purchase Price (₹)</label>
+                                <input type="number" class="form-control" id="asset-purchase-price" step="0.01" min="0" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus me-2"></i>Add Asset</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card shadow-sm mt-3">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie me-2"></i>Portfolio Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-12 mb-2">
+                                <div class="summary-item">
+                                    <div class="summary-value text-success" id="total-gain">+$0.00</div>
+                                    <div class="summary-label">Total Gain/Loss</div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="summary-item">
+                                    <div class="summary-value" id="total-invested">$0.00</div>
+                                    <div class="summary-label">Total Invested</div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="summary-item">
+                                    <div class="summary-value" id="day-change">$0.00</div>
+                                    <div class="summary-label">Today's Change</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9" id="dashboard-section">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card shadow-sm">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5><i class="fas fa-chart-area me-2"></i>Portfolio Performance</h5>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-outline-primary btn-sm chart-period" data-period="1D">1D</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm chart-period" data-period="1W">1W</button>
+                                    <button type="button" class="btn btn-primary btn-sm chart-period active" data-period="1M">1M</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm chart-period" data-period="3M">3M</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm chart-period" data-period="1Y">1Y</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="portfolio-chart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-pie me-2"></i>Asset Allocation</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="allocation-chart" width="300" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-table me-2"></i>Your Portfolio</h5>
+                        <button id="refresh-prices" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh Prices
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Type</th>
+                                        <th>Quantity</th>
+                                        <th>Purchase Price</th>
+                                        <th>Current Price</th>
+                                        <th>Current Value</th>
+                                        <th>Gain/Loss</th>
+                                        <th>% Change</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="portfolio-table">
+                                    <!-- Portfolio data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-assets" class="text-center text-muted py-5" style="display: none;">
+                            <i class="fas fa-chart-line fa-3x mb-3"></i>
+                            <h5>No Assets Yet</h5>
+                            <p>Add your first asset to start tracking your portfolio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watchlist Section -->
+            <div class="col-md-9" id="watchlist-section" style="display: none;">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5><i class="fas fa-eye me-2"></i>Watchlist</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="watchlist-symbol" placeholder="Enter symbol to watch (e.g., AAPL)">
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary" onclick="addToWatchlist()">Add to Watchlist</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Current Price</th>
+                                        <th>Change</th>
+                                        <th>% Change</th>
+                                        <th>Volume</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="watchlist-table">
+                                    <!-- Watchlist data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-watchlist" class="text-center text-muted py-5">
+                            <i class="fas fa-eye fa-3x mb-3"></i>
+                            <h5>No Stocks in Watchlist</h5>
+                            <p>Add stocks to your watchlist to track their performance</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Holdings Section -->
+            <div class="col-md-9" id="holdings-section" style="display: none;">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5><i class="fas fa-briefcase me-2"></i>Holdings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Total Holdings</h6>
+                                        <h4 id="total-holdings">0</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Total Value</h6>
+                                        <h4 id="holdings-value">$0.00</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Today's P&L</h6>
+                                        <h4 id="holdings-pnl" class="text-success">$0.00</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="text-muted">Overall P&L</h6>
+                                        <h4 id="holdings-overall-pnl" class="text-success">$0.00</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Quantity</th>
+                                        <th>Avg Price</th>
+                                        <th>Current Price</th>
+                                        <th>Market Value</th>
+                                        <th>Unrealized P&L</th>
+                                        <th>% Return</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="holdings-table">
+                                    <!-- Holdings data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-holdings" class="text-center text-muted py-5" style="display: none;">
+                            <i class="fas fa-briefcase fa-3x mb-3"></i>
+                            <h5>No Holdings Yet</h5>
+                            <p>Add assets to your portfolio to see them here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Section -->
+            <div class="col-md-9" id="transactions-section" style="display: none;">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-exchange-alt me-2"></i>Transaction History</h5>
+                        <div>
+                            <select class="form-select form-select-sm" id="transaction-filter">
+                                <option value="all">All Transactions</option>
+                                <option value="buy">Buy Transactions</option>
+                                <option value="sell">Sell Transactions</option>
+                                <option value="dividend">Dividend Transactions</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Symbol</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th>Total Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table">
+                                    <!-- Transactions data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="no-transactions" class="text-center text-muted py-5">
+                            <i class="fas fa-exchange-alt fa-3x mb-3"></i>
+                            <h5>No Transactions Yet</h5>
+                            <p>Your buying and selling activities will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer class="bg-primary text-white text-center py-3 mt-4">
+        <div class="container">
+            <p class="mb-0">&copy; 2023 Portfolio Manager. All rights reserved.</p>
+            <p class="mb-0">Created with <i class="fas fa-heart text-danger"></i> by Your Name</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/priceservice.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/portfolio.js"></script>
+    <script src="js/watchlist-transactions.js"></script>
+</body>
+</html>
+
